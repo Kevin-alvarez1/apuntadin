@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --fondo: #FAF6F0; --tarjeta: #EFE7DC; --texto: #2D2824; --texto-suave: #6E655F;
+  --boton: #A9533A; --boton-texto: #FAF6F0; --detalle: #C86D51;
+  --clase: #A8453C; --apuntes: #5F7A54; --repaso: #4A6D84; --tareas: #B07A2A;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --fondo: #1F1B18; --tarjeta: #2D2824; --texto: #FAF6F0; --texto-suave: #BDB2A8;
+  --boton: #E08A6E; --boton-texto: #1F1B18;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-fondo: var(--fondo); --color-tarjeta: var(--tarjeta);
+  --color-texto: var(--texto); --color-suave: var(--texto-suave);
+  --color-boton: var(--boton); --color-boton-texto: var(--boton-texto);
+  --color-detalle: var(--detalle);
+}
+body { background: var(--fondo); color: var(--texto); }

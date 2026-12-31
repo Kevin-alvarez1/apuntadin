@@ -1,5 +1,7 @@
 @import "tailwindcss";
-
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
 :root {
   --fondo: #FAF6F0; --tarjeta: #EFE7DC; --texto: #2D2824; --texto-suave: #6E655F;
   --boton: #A9533A; --boton-texto: #FAF6F0; --detalle: #C86D51;
@@ -18,3 +20,38 @@
   --color-detalle: var(--detalle);
 }
 body { background: var(--fondo); color: var(--texto); }
+body { font-family: Nunito, system-ui, sans-serif; }
+button:focus-visible { outline: 3px solid var(--boton); outline-offset: 2px; }
+.opcion { border: 2px solid var(--tarjeta); border-radius: 1rem; background: var(--fondo); padding: .5rem 1rem; font-weight: 700; cursor: pointer; }
+.opcion:hover { border-color: var(--detalle); }
+.opcion[aria-current="true"] { background: var(--boton); color: var(--boton-texto); }
+.opcion:disabled { opacity: .5; cursor: default; }
+
+.apuntes h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: .75rem; }
+.apuntes h2 { font-size: 1.25rem; font-weight: 800; margin: 1.25rem 0 .5rem; }
+.apuntes h3 { font-weight: 800; margin: 1rem 0 .25rem; }
+.apuntes p, .apuntes li { line-height: 1.7; max-width: 70ch; }
+.apuntes ul { list-style: disc; padding-left: 1.25rem; }
+.apuntes ol { list-style: decimal; padding-left: 1.25rem; }
+
+.mascota { display: block; margin: 0 auto; }
+.mascota .ojos { transform: translate(var(--gx, 0), var(--gy, 0)); }
+.mascota .parpadeo { transform-origin: 100px 98px; animation: parpadear 4s infinite; }
+@keyframes parpadear { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .mascota .parpadeo { animation: none; } }
+article .opcion, section .opcion { border-color: var(--fondo); }
+.mapa svg { display: block; margin: 0 auto; }
+.apuntes ul.notas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); list-style: none; padding: 0; }
+.notas li { background: var(--fondo); border-left: 6px solid var(--detalle); border-radius: 1rem; }
+.notas button { width: 100%; height: 100%; padding: 1rem; text-align: left; border-radius: 1rem; cursor: pointer; }
+.notas button[aria-pressed="true"] { outline: 3px solid var(--boton); }
+.imprimible { display: none; }
+
+@media print {
+  :root, :root[data-theme="dark"] { --fondo: #fff; --tarjeta: #fff; --texto: #2D2824; --texto-suave: #6E655F; }
+  #root { display: none; }
+  .imprimible { display: block; }
+  .imprimible h2, .imprimible h3 { break-after: avoid; }
+  .imprimible .mapa { break-inside: avoid; margin: 1rem 0; overflow: visible; }
+  .imprimible .mapa svg { max-width: 100%; max-height: 90vh; height: auto; }
+}

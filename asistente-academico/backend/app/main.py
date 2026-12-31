@@ -11,7 +11,7 @@ from app.core.config import ajustes
 from app.db.conexion import conectar, crear_tablas
 from app.workers.cola import procesar_siguiente
 from app.workers.limpieza import borrar_vencidos
-
+from app.api import clases, materias, tareas
 ORIGENES = {"http://localhost:5173", "http://127.0.0.1:5173"}
 
 def _limpiar() -> None:
@@ -67,6 +67,7 @@ async def ciclo(app: FastAPI):
 app = FastAPI(title="Asistente Académico", lifespan=ciclo, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(materias.router)
 app.include_router(clases.router)
+app.include_router(tareas.router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "backend"])
 
 

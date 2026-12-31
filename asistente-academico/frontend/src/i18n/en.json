@@ -1,2 +1,8 @@
 { "bienvenida": "Welcome, what would you like to do?", "tema": "Switch theme", "idioma": "Español",
-  "clase": "Daily class", "apuntes": "Review notes", "repaso": "Study", "tareas": "Tasks" }
+  "clase": "Daily class", "apuntes": "Review notes", "repaso": "Study", "tareas": "Tasks",   "volver": "Back", "elige": "Pick today’s subject", "disponibles": "Your subjects",
+  "sinMaterias": "No subjects yet. Import a class first.", "sinClases": "This subject has no classes.",
+  "sinApuntes": "This class has no notes yet.", "sinNotas": "No reminders for this class.",
+  "cargando": "Loading…", "error": "Couldn’t reach the server.", "claseN": "Class",
+  "vistas": { "apuntes": "Notes", "mapas": "Concept maps", "notas": "Reminders" },
+  "voz": "Voice summary", "pdf": "Export to PDF", "pronto": "Coming soon", "anterior": "Previous", "siguiente": "Next", "aTarea": "Add note to tasks", "eligeNota": "Pick a note.", "tareaCreada": "Added to To do.", "tareaRepetida": "That note is already a task." 
+  , "mapas": "Concept maps", "notas": "Reminders"}

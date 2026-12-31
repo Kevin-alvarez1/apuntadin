@@ -1,2 +1,8 @@
 { "bienvenida": "Bienvenido(a), ¿qué te gustaría hacer?", "tema": "Cambiar tema", "idioma": "English",
-  "clase": "Clase diaria", "apuntes": "Revisar apuntes", "repaso": "Repaso", "tareas": "Tareas/pendientes" }
+  "clase": "Clase diaria", "apuntes": "Revisar apuntes", "repaso": "Repaso", "tareas": "Tareas/pendientes",   "volver": "Volver", "elige": "Elige cuál veremos hoy", "disponibles": "Materias disponibles",
+  "sinMaterias": "Aún no hay materias. Importa una clase primero.", "sinClases": "Esta materia no tiene clases.",
+  "sinApuntes": "Esta clase aún no tiene apuntes.", "sinNotas": "Sin notas en esta clase.",
+  "cargando": "Cargando…", "error": "No se pudo conectar con el servidor.", "claseN": "Clase",
+  "vistas": { "apuntes": "Apuntes", "mapas": "Ver mapas", "notas": "Ver notas" },
+  "voz": "Resumen en voz", "pdf": "Exportar a PDF", "pronto": "Disponible pronto", "anterior": "Anterior", "siguiente": "Siguiente", "aTarea": "Añadir nota a tarea", "eligeNota": "Elige una nota.", "tareaCreada": "Añadida a Por hacer.", "tareaRepetida": "Esa nota ya es una tarea."
+  ,"mapas": "Mapas conceptuales", "notas": "Notas" }

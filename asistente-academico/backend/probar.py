@@ -38,17 +38,22 @@ api = httpx.Client(base_url="http://127.0.0.1:8000/api", timeout=600)
 api.post("/materias", json={"nombre": "Prueba"})
 materia = next(m for m in api.get("/materias").json() if m["nombre"] == "Prueba")
 clase = api.post(f"/materias/{materia['id']}/clases", json={}).json()
-ruta = buscar(sys.argv[1] if len(sys.argv) > 1 else None)
-print("Procesando", ruta.name, flush=True)
-with ruta.open("rb") as f:
-    r = api.post(f"/clases/{clase['id']}/importar", files={"archivo": (ruta.name, f)})
-r.raise_for_status()
+origen = sys.argv[1] if len(sys.argv) > 1 else None
+if origen and origen.startswith(("http://", "https://")):
+    print("Procesando enlace", flush=True)
+    r = api.post(f"/clases/{clase['id']}/enlace", json={"url": origen})
+else:
+    ruta = buscar(origen)
+    print("Procesando", ruta.name, flush=True)
+    with ruta.open("rb") as f:
+        r = api.post(f"/clases/{clase['id']}/importar", files={"archivo": (ruta.name, f)})
+    r.raise_for_status()
 while True:
     t = api.get(f"/trabajos/{r.json()['trabajo_id']}").json()
     if t["estado"] in ("listo", "error"):
         break
     time.sleep(2)
-if t["estado"] == "error":
+if t["estado"] == "error":  
     sys.exit("Error: " + t["error"])
 a = api.get(f"/clases/{clase['id']}/apuntes").json()
 print(a["markdown"], *a["mapas"], *(f"Nota: {n['texto']}" for n in a["notas"]), sep="\n\n")

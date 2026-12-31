@@ -8,6 +8,7 @@ from app.core.config import ajustes
 from app.services.documentos.texto import SinTexto, extraer
 from app.services.ia.apuntes import generar_apuntes, leer_pdf
 from app.services.transcripcion.whisper import transcribir
+from app.services.documentos.enlaces import descargar
 
 MULTIMEDIA = {"audio", "video"}
 
@@ -20,13 +21,20 @@ def _estado(con, trabajo, estado: str, clase: str, error: str | None = None) -> 
 
 def _procesar(con: sqlite3.Connection, trabajo) -> None:
     clase_id = trabajo["clase_id"]
-    materiales = con.execute("SELECT * FROM material WHERE clase_id = ? ORDER BY id", (clase_id,)).fetchall()
+    filas = con.execute("SELECT * FROM material WHERE clase_id = ? ORDER BY id", (clase_id,))
+    materiales = [dict(f) for f in filas]
     partes = []
     anterior = con.execute("SELECT markdown FROM apunte WHERE clase_id = ?", (clase_id,)).fetchone()
     if anterior:  # el audio previo puede estar ya borrado: no perder lo que aportó
         partes.append("APUNTES ANTERIORES (consérvalos e intégralos):\n" + anterior["markdown"])
 
     for m in materiales:
+        if m["tipo"] == "enlace" and not m["texto"]:
+            _estado(con, trabajo, "en_proceso", "descargando")
+            # desde aquí es un video importado: mismas reglas de borrado
+            m["tipo"], m["ruta"] = "video", descargar(m["ruta"])
+            con.execute("UPDATE material SET tipo = 'video', ruta = ? WHERE id = ?", (m["ruta"], m["id"]))
+            con.commit()
         texto = m["texto"]
         if not texto and m["ruta"]:
             ruta = ajustes.carpeta_datos / m["ruta"]

@@ -10,8 +10,10 @@ class Ajustes(BaseSettings):
     model_config = SettingsConfigDict(env_file=RAIZ / ".env", extra="ignore")
 
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
+    # En orden de preferencia: si uno falla, se prueba el siguiente
+    gemini_models: list[str] = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
     whisper_model: str = "large-v3-turbo"
+    trabajador: bool = True
     carpeta_datos: Path = RAIZ / "data"
 
 

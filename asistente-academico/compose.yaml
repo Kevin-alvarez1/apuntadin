@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    ports: ["127.0.0.1:8000:8000"]  # solo tu equipo
+    volumes: ["./data:/app/data", "modelos:/app/modelos"]
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    environment: { VITE_HOST: 0.0.0.0, API_URL: "http://backend:8000" }
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on: [backend]
+volumes:
+  modelos:

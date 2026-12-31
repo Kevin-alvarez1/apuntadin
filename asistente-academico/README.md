@@ -1,13 +1,15 @@
 # Asistente Académico
 
-Requisitos: Python 3.11 o superior y Node.js 22.12 o superior.
+## Con Docker (recomendado)
+Necesitas Docker con Compose (en Windows, Docker Desktop con WSL2).
 
-## Preparar
-1. Copia `.env.example` a `.env` y pon tu API key (en Linux: `chmod 600 .env`).
-2. `python -m venv .venv` y actívalo (`source .venv/bin/activate`; en Windows `.venv\Scripts\activate`).
-3. `pip install -r backend/requirements.txt`
-4. `cd frontend && npm install`
+1. Copia `.env.example` a `.env` y pon tu API key.
+2. `docker compose up --build` y abre http://127.0.0.1:5173
 
-## Ejecutar (dos terminales, desde la raíz)
-- `uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`
-- `cd frontend && npm run dev` y abre http://127.0.0.1:5173
+Con GPU NVIDIA: `docker compose -f compose.yaml -f compose.gpu.yaml up --build`
+(en Linux hace falta además NVIDIA Container Toolkit).
+
+En Linux, si tu usuario no tiene UID 1000 (`id -u`), da permiso de escritura a `data/`.
+
+## Pruebas
+`pip install -r backend/requirements-dev.txt` y luego, dentro de `backend/`, `python -m pytest`.

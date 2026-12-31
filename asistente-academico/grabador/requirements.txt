@@ -1,0 +1,4 @@
+capture-system-or-process-audio==1.4.2
+lameenc==1.9.0
+numpy==2.6.0
+psutil==7.2.2

@@ -2,7 +2,7 @@ import json
 import sqlite3
 import uuid
 from pathlib import Path
-
+from app.workers.limpieza import borrar_archivo
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
@@ -108,3 +108,34 @@ def importar_enlace(clase_id: int, datos: Enlace, db: sqlite3.Connection = Depen
     db.execute("UPDATE clase SET estado = 'en_cola', generado_en = NULL WHERE id = ?", (clase_id,))
     db.commit()
     return {"trabajo_id": trabajo}
+
+class Confirmacion(BaseModel):
+    confirmacion: str
+
+
+@router.delete("/clases/{clase_id}")
+def borrar_clase(clase_id: int, datos: Confirmacion, db: sqlite3.Connection = Depends(obtener_db)):
+    clase = db.execute("SELECT c.numero, m.nombre FROM clase c JOIN materia m ON m.id = c.materia_id "
+                       "WHERE c.id = ?", (clase_id,)).fetchone()
+    if not clase:
+        raise HTTPException(404, "Clase no encontrada")
+    validas = {f"{clase['nombre']} - {palabra} {clase['numero']}".casefold() for palabra in ("clase", "class")}
+    if datos.confirmacion.strip().casefold() not in validas:
+        raise HTTPException(422, "El texto no coincide")
+    if db.execute("SELECT 1 FROM trabajo WHERE clase_id = ? AND estado IN ('en_cola','en_proceso')",
+                  (clase_id,)).fetchone():
+        raise HTTPException(409, "Esta clase se está procesando")
+
+    rutas = [f["ruta"] for f in db.execute(
+        "SELECT ruta FROM material WHERE clase_id = ? AND ruta IS NOT NULL AND tipo != 'enlace' "
+        "UNION SELECT ruta FROM grabacion WHERE clase_id = ?", (clase_id, clase_id))]
+    # las tareas solo se desvinculan al borrar la nota, así que van primero
+    db.execute("DELETE FROM tarea WHERE nota_id IN (SELECT id FROM nota WHERE clase_id = ?)", (clase_id,))
+    db.execute("DELETE FROM clase WHERE id = ?", (clase_id,))  # arrastra apuntes, notas y material
+    db.commit()
+
+    for ruta in rutas:
+        borrar_archivo(ruta)
+    for audio in (ajustes.carpeta_datos / "tts").glob(f"clase{clase_id}_*"):
+        audio.unlink(missing_ok=True)
+    return {"borrada": clase_id}

@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import Mermaid from './Mermaid'
 import Imprimible from './Imprimible'
 import Voz from './Voz'
+import BorrarClase from './BorrarClase'
 export default function Visor({ t, materia, oscuro, claseInicial = null }) {
   const [clases, setClases] = useState([])
   const [clase, setClase] = useState(null)
@@ -16,7 +17,16 @@ export default function Visor({ t, materia, oscuro, claseInicial = null }) {
   const [imprimiendo, setImprimiendo] = useState(false)
   const [elegida, setElegida] = useState(null)
   const [mensaje, setMensaje] = useState('')
-
+  const [porBorrar, setPorBorrar] = useState(null)
+  const quitar = (borrada) => {
+    const quedan = clases.filter((c) => c.id !== borrada.id)
+    setClases(quedan)
+    setPorBorrar(null)
+    if (borrada.id === clase?.id) {
+      setClase(quedan.at(-1) ?? null)
+      if (!quedan.length) { setDatos(null); setAviso(t.sinClases) }
+    }
+  }
   const crearTarea = () =>
     api('/tareas', {
       method: 'POST',
@@ -66,14 +76,12 @@ export default function Visor({ t, materia, oscuro, claseInicial = null }) {
         <h1 className="mb-3 font-extrabold">{materia.nombre}</h1>
         <nav className="flex max-h-[55vh] gap-2 overflow-auto md:flex-col">
           {clases.map((c) => (
-            <button
-              key={c.id}
-              className="opcion shrink-0"
-              aria-current={c.id === clase?.id}
-              onClick={() => setClase(c)}
-            >
-              {t.claseN} {c.numero}
-            </button>
+            <div key={c.id} className="flex shrink-0 items-center gap-1">
+              <button className="opcion flex-1" aria-current={c.id === clase?.id} onClick={() => setClase(c)}>
+                {t.claseN} {c.numero}
+              </button>
+              <button className="quitar-clase" aria-label={`${t.borrarClase}: ${c.numero}`} onClick={() => setPorBorrar(c)}>×</button>
+            </div>
           ))}
         </nav>
       </aside>
@@ -158,6 +166,9 @@ export default function Visor({ t, materia, oscuro, claseInicial = null }) {
           datos={datos}
           terminar={() => setImprimiendo(false)}
         />
+      )}
+      {porBorrar && (
+        <BorrarClase t={t} materia={materia} clase={porBorrar} cerrar={() => setPorBorrar(null)} borrada={() => quitar(porBorrar)} />
       )}
     </main>
   )

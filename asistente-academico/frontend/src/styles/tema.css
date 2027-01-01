@@ -65,3 +65,5 @@ article .opcion, section .opcion { border-color: var(--fondo); }
 .aviso::backdrop { background: rgb(0 0 0 / .5); }
 .aviso input { display: block; width: 100%; margin-top: .4rem; padding: .6rem; border-radius: .75rem; border: 2px solid var(--detalle); background: var(--fondo); color: var(--texto); }
 .campo { display: block; width: 100%; margin-top: .4rem; padding: .6rem; border-radius: .75rem; border: 2px solid var(--detalle); background: var(--fondo); color: var(--texto); }
+.quitar-clase { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 999px; color: var(--texto-suave); cursor: pointer; }
+.quitar-clase:hover { background: var(--boton); color: var(--boton-texto); }

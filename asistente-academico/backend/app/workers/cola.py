@@ -9,6 +9,7 @@ from app.services.documentos.texto import SinTexto, extraer
 from app.services.ia.apuntes import generar_apuntes, leer_pdf
 from app.services.transcripcion.whisper import transcribir
 from app.services.documentos.enlaces import descargar
+from app.services.ia.youtube import es_youtube, transcribir_youtube
 
 MULTIMEDIA = {"audio", "video"}
 
@@ -30,10 +31,16 @@ def _procesar(con: sqlite3.Connection, trabajo) -> None:
 
     for m in materiales:
         if m["tipo"] == "enlace" and not m["texto"]:
-            _estado(con, trabajo, "en_proceso", "descargando")
-            # desde aquí es un video importado: mismas reglas de borrado
-            m["tipo"], m["ruta"] = "video", descargar(m["ruta"])
-            con.execute("UPDATE material SET tipo = 'video', ruta = ? WHERE id = ?", (m["ruta"], m["id"]))
+            # en adelante es un video importado: mismas reglas de borrado
+            if es_youtube(m["ruta"]):
+                _estado(con, trabajo, "en_proceso", "transcribiendo")
+                m["texto"], m["ruta"] = transcribir_youtube(m["ruta"]), None
+            else:
+                _estado(con, trabajo, "en_proceso", "descargando")
+                m["ruta"] = descargar(m["ruta"])
+            m["tipo"] = "video"
+            con.execute("UPDATE material SET tipo = 'video', ruta = ?, texto = ? WHERE id = ?",
+                        (m["ruta"], m["texto"], m["id"]))
             con.commit()
         texto = m["texto"]
         if not texto and m["ruta"]:

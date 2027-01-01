@@ -6,9 +6,9 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from app.services.documentos.enlaces import validar_url
 from app.core.config import ajustes
 from app.db.conexion import obtener_db
+from app.services.documentos.enlaces import validar_url
 
 router = APIRouter(prefix="/api", tags=["clases"])
 
@@ -44,6 +44,8 @@ def importar(clase_id: int, archivo: UploadFile, db: sqlite3.Connection = Depend
         destino.unlink()
         raise HTTPException(413, "El archivo supera los 2 GB")
 
+    # un enlace que nunca se pudo descargar no debe bloquear los siguientes envíos
+    db.execute("DELETE FROM material WHERE clase_id = ? AND tipo = 'enlace' AND texto IS NULL", (clase_id,))
     material = db.execute("INSERT INTO material (materia_id, clase_id, tipo, ruta) VALUES (?, ?, ?, ?)",
                           (clase["materia_id"], clase_id, TIPOS[extension], relativa)).lastrowid
     trabajo = db.execute("INSERT INTO trabajo (tipo, clase_id, material_id) VALUES ('procesar', ?, ?)",
@@ -80,6 +82,7 @@ def ver_apuntes(clase_id: int, db: sqlite3.Connection = Depends(obtener_db)):
     notas = db.execute("SELECT id, texto, minuto FROM nota WHERE clase_id = ?", (clase_id,))
     return {"markdown": apunte["markdown"], "mapas": json.loads(apunte["mapas"]), "notas": [dict(n) for n in notas]}
 
+
 class Enlace(BaseModel):
     url: str = Field(max_length=2000)
 
@@ -96,6 +99,8 @@ def importar_enlace(clase_id: int, datos: Enlace, db: sqlite3.Connection = Depen
         validar_url(datos.url)
     except ValueError as error:
         raise HTTPException(422, str(error))
+    # un enlace que nunca se pudo descargar no debe bloquear los siguientes envíos
+    db.execute("DELETE FROM material WHERE clase_id = ? AND tipo = 'enlace' AND texto IS NULL", (clase_id,))
     material = db.execute("INSERT INTO material (materia_id, clase_id, tipo, ruta) VALUES (?, ?, 'enlace', ?)",
                           (clase["materia_id"], clase_id, datos.url)).lastrowid
     trabajo = db.execute("INSERT INTO trabajo (tipo, clase_id, material_id) VALUES ('procesar', ?, ?)",

@@ -5,8 +5,8 @@ import Mascota from '../../components/mascota/Mascota'
 import { api } from '../../lib/api'
 import Mermaid from './Mermaid'
 import Imprimible from './Imprimible'
-
-export default function Visor({ t, materia, oscuro }) {
+import Voz from './Voz'
+export default function Visor({ t, materia, oscuro, claseInicial = null }) {
   const [clases, setClases] = useState([])
   const [clase, setClase] = useState(null)
   const [datos, setDatos] = useState(null)
@@ -27,14 +27,18 @@ export default function Visor({ t, materia, oscuro }) {
       .catch((e) => setMensaje(e.estado === 409 ? t.tareaRepetida : t.error))
 
   useEffect(() => {
+    setClase(null)
+    setDatos(null)
+    setVista('apuntes')
+    setAviso(t.cargando)
     api(`/materias/${materia.id}/clases`)
       .then((c) => {
         setClases(c)
-        setClase(c.at(-1) ?? null)
+        setClase(c.find((x) => x.id === claseInicial) ?? c.at(-1) ?? null)
         if (!c.length) setAviso(t.sinClases)
       })
       .catch(() => setAviso(t.error))
-  }, [materia.id])
+  }, [materia.id, claseInicial])
 
   useEffect(() => {
     if (!clase) return
@@ -52,7 +56,9 @@ export default function Visor({ t, materia, oscuro }) {
       vigente = false
     }
   }, [clase])
-
+  if (vista === 'voz' && clase) {
+    return <Voz t={t} materia={materia} clases={clases} clase={clase} elegir={setClase} salir={() => setVista('apuntes')} />
+  }
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 md:grid-cols-[11rem_1fr_10rem]">
       <aside className="text-center">
@@ -137,7 +143,7 @@ export default function Visor({ t, materia, oscuro }) {
             </p>
           </>
         )}
-        <button className="opcion" disabled title={t.pronto}>
+        <button className="opcion" disabled={!datos} onClick={() => setVista('voz')}>
           {t.voz}
         </button>
         <button className="opcion" disabled={!datos} onClick={() => setImprimiendo(true)}>

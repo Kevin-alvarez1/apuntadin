@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export default function Mascota({ tam = 140 }) {
+export default function Mascota({ tam = 140, hablando = false }) {
   const svg = useRef(null)
   useEffect(() => {
     const mirar = (e) => {
@@ -28,7 +28,9 @@ export default function Mascota({ tam = 140 }) {
           <circle cx="136" cy="98" r="11" />
         </g>
       </g>
-      <path d="M84 146q16 13 32 0" stroke="#2D2824" strokeWidth="6" strokeLinecap="round" fill="none" />
+      {hablando
+        ? <ellipse className="boca-habla" cx="100" cy="150" rx="13" ry="10" fill="#2D2824" />
+        : <path d="M84 146q16 13 32 0" stroke="#2D2824" strokeWidth="6" strokeLinecap="round" fill="none" />}
     </svg>
   )
 }

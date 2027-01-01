@@ -2,6 +2,8 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from app.core.config import ajustes
+from app.workers.limpieza import borrar_archivo
 
 from app.db.conexion import obtener_db
 
@@ -54,3 +56,33 @@ def crear_clase(materia_id: int, datos: ClaseNueva, db: sqlite3.Connection = Dep
     )
     db.commit()
     return dict(db.execute("SELECT * FROM clase WHERE id = ?", (cur.lastrowid,)).fetchone())
+
+class Confirmacion(BaseModel):
+    confirmacion: str
+
+
+@router.delete("/{materia_id}")
+def borrar(materia_id: int, datos: Confirmacion, db: sqlite3.Connection = Depends(obtener_db)):
+    materia = db.execute("SELECT nombre FROM materia WHERE id = ?", (materia_id,)).fetchone()
+    if not materia:
+        raise HTTPException(404, "Materia no encontrada")
+    if datos.confirmacion != materia["nombre"]:
+        raise HTTPException(422, "El nombre no coincide")
+    if db.execute("SELECT 1 FROM trabajo t JOIN clase c ON c.id = t.clase_id "
+                  "WHERE c.materia_id = ? AND t.estado IN ('en_cola','en_proceso')", (materia_id,)).fetchone():
+        raise HTTPException(409, "Hay una clase de esta materia procesándose")
+
+    rutas = [f["ruta"] for f in db.execute(
+        "SELECT ruta FROM material WHERE materia_id = ? AND ruta IS NOT NULL AND tipo != 'enlace' "
+        "UNION SELECT g.ruta FROM grabacion g JOIN clase c ON c.id = g.clase_id WHERE c.materia_id = ?",
+        (materia_id, materia_id))]
+    clases = [f["id"] for f in db.execute("SELECT id FROM clase WHERE materia_id = ?", (materia_id,))]
+    db.execute("DELETE FROM materia WHERE id = ?", (materia_id,))  # arrastra clases, apuntes, notas y tareas
+    db.commit()
+
+    for ruta in rutas:
+        borrar_archivo(ruta)
+    for clase_id in clases:  # resúmenes de voz
+        for audio in (ajustes.carpeta_datos / "tts").glob(f"clase{clase_id}_*"):
+            audio.unlink(missing_ok=True)
+    return {"borrada": materia_id}

@@ -2,6 +2,10 @@ import { useEffect, useId, useState } from 'react'
 import mermaid from 'mermaid'
 
 const PAPEL = { '--fondo': '#FFFFFF', '--tarjeta': '#FFFFFF', '--texto': '#2D2824', '--texto-suave': '#6E655F', '--detalle': '#C86D51' }
+export const entrecomillar = (codigo) => codigo
+  .replace(/\[(?![[(/\\])([^[\]"\n]+)\]/g, '["$1"]')
+  .replace(/(\w)\{(?!\{)([^{}"\n]+)\}/g, '$1{"$2"}')
+  .replace(/\|([^|"\n]+)\|/g, '|"$1"|')
 
 export default function Mermaid({ codigo, oscuro = false, claro = false, onListo }) {
   const id = 'm' + useId().replace(/\W/g, '')
@@ -19,7 +23,7 @@ export default function Mermaid({ codigo, oscuro = false, claro = false, onListo
         edgeLabelBackground: color('--tarjeta'),
       },
     })
-    mermaid.render(id, codigo)
+    mermaid.render(id, entrecomillar(codigo))
       .then((r) => setSvg(r.svg))
       .catch(() => setSvg(''))
       .finally(() => onListo?.())

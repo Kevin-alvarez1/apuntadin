@@ -15,6 +15,8 @@ class Ajustes(BaseSettings):
     whisper_model: str = "large-v3-turbo"
     trabajador: bool = True
     carpeta_datos: Path = RAIZ / "data"
-
+    tts_voz_es: str = "es_MX-claude-high"
+    tts_voz_en: str = "en_US-lessac-medium"
+    carpeta_modelos: Path = RAIZ / "modelos"
 
 ajustes = Ajustes()

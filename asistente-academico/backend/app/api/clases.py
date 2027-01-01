@@ -5,7 +5,7 @@ from pathlib import Path
 from app.workers.limpieza import borrar_archivo
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-
+from app.workers.limpieza import borrar_archivo, registrar_grabacion
 from app.core.config import ajustes
 from app.db.conexion import obtener_db
 from app.services.documentos.enlaces import validar_url
@@ -48,6 +48,7 @@ def importar(clase_id: int, archivo: UploadFile, db: sqlite3.Connection = Depend
     db.execute("DELETE FROM material WHERE clase_id = ? AND tipo = 'enlace' AND texto IS NULL", (clase_id,))
     material = db.execute("INSERT INTO material (materia_id, clase_id, tipo, ruta) VALUES (?, ?, ?, ?)",
                           (clase["materia_id"], clase_id, TIPOS[extension], relativa)).lastrowid
+    registrar_grabacion(db, clase_id, destino)
     trabajo = db.execute("INSERT INTO trabajo (tipo, clase_id, material_id) VALUES ('procesar', ?, ?)",
                          (clase_id, material)).lastrowid
     # sin generado_en el borrado programado no toca el audio nuevo

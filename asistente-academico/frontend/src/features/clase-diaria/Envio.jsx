@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Mascota from '../../components/mascota/Mascota'
 import { api } from '../../lib/api'
-
+import Grabar from './Grabar'
 const json = (cuerpo) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
 
 export default function Envio({ t, modo, materia, clase, verApuntes }) {
@@ -49,7 +49,8 @@ export default function Envio({ t, modo, materia, clase, verApuntes }) {
     }, 2000)
     return () => clearInterval(reloj)
   }, [trabajo, ocupado])
-
+  const obtenerClase = async () => (claseId.current ??= (await api(`/materias/${materia.id}/clases`, json({}))).id)
+  const alGrabar = (id) => { setError(''); setEstado('en_cola'); setTrabajo(id) }
   const reintentar = () =>
     api(`/trabajos/${trabajo}/reintentar`, { method: 'POST' })
       .then(() => { setError(''); setEstado('en_cola') })
@@ -60,17 +61,18 @@ export default function Envio({ t, modo, materia, clase, verApuntes }) {
       <Mascota hablando={ocupado} />
       <h1 className="my-4 text-2xl font-extrabold">{materia.nombre} · {clase.numero ? `${t.claseN} ${clase.numero}` : t.claseNueva}</h1>
       <form onSubmit={enviar} className="flex flex-col gap-4 rounded-3xl bg-tarjeta p-5 text-left">
-        {modo === 'grabar' && <p className="rounded-2xl bg-fondo p-3">{t.pasoGrabar}</p>}
-        <label>{t.archivo}
-          <input type="file" className="campo" accept=".pdf,.txt,.md,.mp3,.wav,.m4a,.ogg,.mp4,.mkv,.webm"
-            onChange={(e) => setArchivo(e.target.files[0] ?? null)} />
-        </label>
-        {modo === 'importar' && (
-          <label>{t.oEnlace}
-            <input type="url" className="campo" value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} />
-          </label>
+        {modo === 'grabar' ? (!trabajo && <Grabar t={t} obtenerClase={obtenerClase} claseId={claseId} alTerminar={alGrabar} />) : (
+          <>
+            <label>{t.archivo}
+              <input type="file" className="campo" accept=".pdf,.txt,.md,.mp3,.wav,.m4a,.ogg,.mp4,.mkv,.webm"
+                onChange={(e) => setArchivo(e.target.files[0] ?? null)} />
+            </label>
+            <label>{t.oEnlace}
+              <input type="url" className="campo" value={url} placeholder="https://" onChange={(e) => setUrl(e.target.value)} />
+            </label>
+            <button className="opcion" aria-current="true" disabled={ocupado || estado === 'lista' || !(archivo || url.trim())}>{t.procesar}</button>
+          </>
         )}
-        <button className="opcion" aria-current="true" disabled={ocupado || estado === 'lista' || !(archivo || url.trim())}>{t.procesar}</button>
         {estado && <p role="status" className="text-center font-bold">{t.estados[estado]} {error}</p>}
         {estado === 'error' && trabajo && <button type="button" className="opcion" onClick={reintentar}>{t.reintentar}</button>}
         {estado === 'lista' && <button type="button" className="opcion" onClick={() => verApuntes(materia, claseId.current)}>{t.ver}</button>}

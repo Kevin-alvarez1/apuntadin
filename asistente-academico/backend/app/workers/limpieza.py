@@ -1,7 +1,8 @@
 """Borrado programado. Las rutas en la base son relativas a la carpeta de datos."""
 import sqlite3
 import time
-
+import filecmp
+from pathlib import Path
 from app.core.config import ajustes
 
 PLAZO_AUDIO_S = 29 * 60  # se revisa cada minuto: nunca pasa de 30
@@ -13,7 +14,16 @@ def borrar_archivo(ruta: str) -> None:
     destino = (base / ruta).resolve()
     if destino.is_relative_to(base):  # nunca borrar fuera de data/
         destino.unlink(missing_ok=True)
+        carpeta = destino.parent  # la carpeta de una grabación no debe quedar vacía
+        if carpeta.parent == base / "audio_temp" and carpeta.is_dir() and not any(carpeta.iterdir()):
+            carpeta.rmdir()
 
+def registrar_grabacion(con: sqlite3.Connection, clase_id: int, copia: Path) -> None:
+    """Si lo subido salió del grabador, anota el original para borrarlo junto con la copia."""
+    for original in (ajustes.carpeta_datos / "audio_temp").rglob("*.mp3"):
+        if filecmp.cmp(original, copia, shallow=False):
+            con.execute("INSERT INTO grabacion (clase_id, ruta) VALUES (?, ?)",
+                        (clase_id, original.relative_to(ajustes.carpeta_datos).as_posix()))
 
 def borrar_vencidos(con: sqlite3.Connection, ahora: float | None = None) -> None:
     ahora = ahora or time.time()

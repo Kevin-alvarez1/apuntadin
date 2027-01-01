@@ -5,8 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-
-from app.api import clases, exportar, materias, tareas, voz
+from app.api import clases, exportar, materias, tareas, voz, grabacion
 from app.core.config import ajustes
 from app.db.conexion import conectar, crear_tablas
 from app.workers.cola import procesar_siguiente
@@ -65,6 +64,7 @@ async def ciclo(app: FastAPI):
 
 
 app = FastAPI(title="Asistente Académico", lifespan=ciclo, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(grabacion.router)
 app.include_router(materias.router)
 app.include_router(clases.router)
 app.include_router(tareas.router)

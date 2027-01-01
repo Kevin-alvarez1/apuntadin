@@ -6,6 +6,7 @@ import Inicio from './features/inicio/Inicio'
 import en from './i18n/en.json'
 import es from './i18n/es.json'
 import ClaseDiaria from './features/clase-diaria/ClaseDiaria' 
+import Tareas from './features/tareas/Tareas'
 
 export default function App() {
   const [idioma, setIdioma] = useState('es')
@@ -34,6 +35,7 @@ export default function App() {
             
             : <Materias t={t} elegir={setMateria} />)
             : modulo === 'clase' ? <ClaseDiaria t={t} verApuntes={verApuntes} />
+            : modulo === 'tareas' ? <Tareas t={t} />
         : <main className="p-4 text-center"><Mascota /><h1 className="mt-4 text-2xl font-extrabold">{t[modulo]}</h1><p className="text-suave">{t.pronto}</p></main>}
     </>
   )

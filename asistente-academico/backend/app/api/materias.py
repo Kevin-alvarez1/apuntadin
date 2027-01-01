@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.config import ajustes
 from app.workers.limpieza import borrar_archivo
 
+from app.db.colores import color_libre, en_uso
 from app.db.conexion import obtener_db
 
 router = APIRouter(prefix="/api/materias", tags=["materias"])
@@ -13,6 +14,11 @@ router = APIRouter(prefix="/api/materias", tags=["materias"])
 class MateriaNueva(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     nombre: str = Field(min_length=1, max_length=80)
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class Color(BaseModel):
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
 
 
 class ClaseNueva(BaseModel):
@@ -26,12 +32,25 @@ def listar(db: sqlite3.Connection = Depends(obtener_db)):
 
 @router.post("", status_code=201)
 def crear(datos: MateriaNueva, db: sqlite3.Connection = Depends(obtener_db)):
+    color = (datos.color or color_libre(db)).lower()
+    if en_uso(db, color):
+        raise HTTPException(409, "Ese color ya lo usa otra materia")
     try:
-        cur = db.execute("INSERT INTO materia (nombre) VALUES (?)", (datos.nombre,))
+        cur = db.execute("INSERT INTO materia (nombre, color) VALUES (?, ?)", (datos.nombre, color))
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Esa materia ya existe")
     db.commit()
-    return {"id": cur.lastrowid, "nombre": datos.nombre}
+    return {"id": cur.lastrowid, "nombre": datos.nombre, "color": color}
+
+
+@router.patch("/{materia_id}")
+def cambiar_color(materia_id: int, datos: Color, db: sqlite3.Connection = Depends(obtener_db)):
+    if en_uso(db, datos.color, salvo=materia_id):
+        raise HTTPException(409, "Ese color ya lo usa otra materia")
+    if not db.execute("UPDATE materia SET color = ? WHERE id = ?", (datos.color.lower(), materia_id)).rowcount:
+        raise HTTPException(404, "Materia no encontrada")
+    db.commit()
+    return {"id": materia_id}
 
 
 def _exigir_materia(db, materia_id: int) -> None:

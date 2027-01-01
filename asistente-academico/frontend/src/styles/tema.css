@@ -67,3 +67,15 @@ article .opcion, section .opcion { border-color: var(--fondo); }
 .campo { display: block; width: 100%; margin-top: .4rem; padding: .6rem; border-radius: .75rem; border: 2px solid var(--detalle); background: var(--fondo); color: var(--texto); }
 .quitar-clase { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 999px; color: var(--texto-suave); cursor: pointer; }
 .quitar-clase:hover { background: var(--boton); color: var(--boton-texto); }
+.ficha { background: var(--fondo); border-left: 6px solid; border-radius: 1rem; padding: .6rem; cursor: grab; }
+.importancia { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; font-weight: 800; color: #1F1B18; }
+.marca { display: inline-block; width: .7rem; height: .7rem; border-radius: 999px; }
+.flecha { padding: 0 .6rem; cursor: pointer; }
+.flecha:disabled { opacity: .25; cursor: default; }
+.punto { position: absolute; bottom: -.4rem; right: -.4rem; width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--fondo); cursor: pointer; }
+.aviso input.rango { width: auto; border: 0; padding: 0; }
+.aviso input[type="range"], .aviso input[type="color"] { border: 0; padding: 0; background: none; }
+.aviso input[type="color"] { width: 3rem; height: 2rem; }
+.rueda { position: relative; width: 11rem; height: 11rem; border-radius: 999px; cursor: crosshair; touch-action: none;
+  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(from 90deg, red, yellow, lime, cyan, blue, magenta, red); }
+.rueda span { position: absolute; width: 1rem; height: 1rem; margin: -.5rem; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 0 0 2px #000; pointer-events: none; }

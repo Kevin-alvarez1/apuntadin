@@ -11,4 +11,6 @@
 "estados": { "subiendo": "Subiendo…", "en_cola": "En cola…", "descargando": "Descargando el video…", "transcribiendo": "Transcribiendo…", "generando": "Generando apuntes…", "lista": "Apuntes listos.", "error": "Algo falló.",
 "borrarClase": "Borrar clase", "avisoBorrarClase": "Se borrarán sus apuntes, mapas, notas, las tareas creadas desde esas notas y el resumen de voz. No se puede deshacer."},
 "iniciarGrabacion": "Iniciar grabación", "detener": "Detener y generar apuntes", "conMic": "Incluir mi micrófono", "iniciando": "Iniciando…", "deteniendo": "Deteniendo…", "grabando": "Grabando", "otraGrabacion": "Se está grabando otra clase.", "registroGrabador": "Si no se abrió el grabador, ejecuta este comando desde la carpeta del proyecto:",
-"abrirGrabador": "Abrir grabador"}
+"abrirGrabador": "Abrir grabador", "cambiarColor": "Cambiar color", "color": "Color", "guardar": "Guardar",
+"muchoTrabajo": "Tareas y pendientes", "columnas": { "por_hacer": "Por hacer", "en_proceso": "En proceso", "revision": "Por revisar", "hecho": "Hecho" },
+"nuevaTarea": "Nueva tarea", "primeroMateria": "Crea una materia primero.", "sinFecha": "Sin fecha límite", "importancia": "Importancia", "editarTarea": "Editar tarea", "borrarTarea": "Borrar tarea", "entrega": "Fecha límite", "materia": "Materia", "titulo": "Título"}

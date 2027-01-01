@@ -11,4 +11,6 @@
 "estados": { "subiendo": "Uploading…", "en_cola": "Queued…", "descargando": "Downloading the video…", "transcribiendo": "Transcribing…", "generando": "Writing your notes…", "lista": "Your notes are ready.", "error": "Something went wrong.",
 "borrarClase": "Delete class", "avisoBorrarClase": "Its notes, concept maps, reminders, tasks made from those reminders and voice summary will be deleted. This can’t be undone."},
 "iniciarGrabacion": "Start recording", "detener": "Stop and generate notes", "conMic": "Include my microphone", "iniciando": "Starting…", "deteniendo": "Stopping…", "grabando": "Recording", "otraGrabacion": "Another class is being recorded.", "registroGrabador": "If the recorder did not open, run this command from the project folder:",
-"abrirGrabador": "Open recorder"}
+"abrirGrabador": "Open recorder", "cambiarColor": "Change color", "color": "Color", "guardar": "Save",
+"muchoTrabajo": "Tasks and to-dos", "columnas": { "por_hacer": "To do", "en_proceso": "In progress", "revision": "To review", "hecho": "Done" },
+"nuevaTarea": "New task", "primeroMateria": "Create a subject first.", "sinFecha": "No due date", "importancia": "Importance", "editarTarea": "Edit task", "borrarTarea": "Delete task", "entrega": "Due date", "materia": "Subject", "titulo": "Title"}
